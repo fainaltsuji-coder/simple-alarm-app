@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>シンプルアラーム</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background: #1a1a2e;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      letter-spacing: 0.2em;
+      color: #a0a0c0;
+      margin-bottom: 40px;
+      text-transform: uppercase;
+    }
+
+    .clock {
+      font-size: 5rem;
+      font-weight: 200;
+      letter-spacing: 0.05em;
+      margin-bottom: 50px;
+      color: #e0e0ff;
+    }
+
+    .card {
+      background: #16213e;
+      border-radius: 20px;
+      padding: 36px 40px;
+      width: 320px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: #a0a0c0;
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    input[type="time"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.6rem;
+      background: #0f3460;
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      margin-bottom: 24px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+    }
+
+    #setBtn {
+      background: #e94560;
+      color: #fff;
+    }
+
+    #setBtn:hover { background: #c73652; }
+
+    #stopBtn {
+      background: #0f3460;
+      color: #a0a0c0;
+      margin-top: 10px;
+      display: none;
+    }
+
+    #stopBtn:hover { background: #1a4a80; }
+
+    .status {
+      margin-top: 24px;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status.set {
+      background: rgba(233, 69, 96, 0.15);
+      color: #e94560;
+    }
+
+    .status.ringing {
+      background: rgba(233, 69, 96, 0.3);
+      color: #ff7090;
+      font-weight: bold;
+      animation: pulse 0.6s infinite alternate;
+    }
+
+    .status.idle {
+      color: #505070;
+    }
+
+    @keyframes pulse {
+      from { opacity: 0.7; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>⏰ シンプルアラーム</h1>
+  <div class="clock" id="clock">00:00:00</div>
+
+  <div class="card">
+    <label>アラーム時刻</label>
+    <input type="time" id="alarmTime">
+
+    <button id="setBtn" onclick="setAlarm()">セットする</button>
+    <button id="stopBtn" onclick="stopAlarm()">アラームを止める</button>
+
+    <div class="status idle" id="status">アラーム未設定</div>
+  </div>
+
+  <script>
+    let alarmTime = null;
+    let ringing = false;
+    let audioCtx = null;
+    let alarmInterval = null;
+
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+
+      if (alarmTime && !ringing) {
+        const current = `${h}:${m}`;
+        if (current === alarmTime) {
+          triggerAlarm();
+        }
+      }
+    }
+
+    function setAlarm() {
+      const input = document.getElementById('alarmTime').value;
+      if (!input) {
+        alert('時刻を選択してください');
+        return;
+      }
+      alarmTime = input;
+      ringing = false;
+      document.getElementById('status').className = 'status set';
+      document.getElementById('status').textContent = `🔔 ${input} にアラームをセット`;
+      document.getElementById('stopBtn').style.display = 'none';
+    }
+
+    function triggerAlarm() {
+      ringing = true;
+      document.getElementById('status').className = 'status ringing';
+      document.getElementById('status').textContent = '🚨 アラーム！ アラーム！';
+      document.getElementById('stopBtn').style.display = 'block';
+      playSound();
+    }
+
+    function stopAlarm() {
+      ringing = false;
+      alarmTime = null;
+      if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+      if (audioCtx) { audioCtx.close(); audioCtx = null; }
+      document.getElementById('status').className = 'status idle';
+      document.getElementById('status').textContent = 'アラーム未設定';
+      document.getElementById('stopBtn').style.display = 'none';
+      document.getElementById('alarmTime').value = '';
+    }
+
+    function playSound() {
+      function beep() {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const frequencies = [880, 1100, 880, 1100];
+        frequencies.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.frequency.value = freq;
+          osc.type = 'sine';
+          gain.gain.setValueAtTime(0.3, audioCtx.currentTime + i * 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.25 + 0.2);
+          osc.start(audioCtx.currentTime + i * 0.25);
+          osc.stop(audioCtx.currentTime + i * 0.25 + 0.25);
+        });
+      }
+      beep();
+      alarmInterval = setInterval(() => { if (ringing) beep(); }, 1500);
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+  </script>
+</body>
+</html>
