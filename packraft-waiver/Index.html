@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>パックラフト 免責同意書</title>
+  <style>
+    :root{
+      --bg:#f4f6f8;
+      --card:#ffffff;
+      --text:#1f2937;
+      --sub:#5b6472;
+      --line:#d7dce2;
+      --accent:#1c7c54;
+      --accent-dark:#155e3f;
+      --danger:#c0392b;
+      --radius:12px;
+    }
+    *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body{ margin:0; padding:0; }
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      font-size:16px;
+      line-height:1.7;
+      -webkit-text-size-adjust:100%;
+    }
+    .wrap{ max-width:640px; margin:0 auto; padding:16px 14px 60px; }
+
+    header.top{
+      background:var(--accent);
+      color:#fff;
+      padding:22px 16px;
+      border-radius:var(--radius);
+      margin-bottom:18px;
+      text-align:center;
+    }
+    header.top h1{ margin:0; font-size:1.25rem; letter-spacing:.03em; }
+    header.top p{ margin:6px 0 0; font-size:.85rem; opacity:.9; }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:18px 16px;
+      margin-bottom:16px;
+    }
+    .card h2{
+      font-size:1.02rem;
+      margin:0 0 12px;
+      padding-bottom:8px;
+      border-bottom:2px solid var(--accent);
+      color:var(--accent-dark);
+    }
+
+    /* 免責同意書本文 */
+    .terms h3{ font-size:.95rem; margin:16px 0 4px; color:var(--text); }
+    .terms h3:first-child{ margin-top:0; }
+    .terms p{ font-size:.9rem; color:var(--sub); margin:0 0 6px; }
+
+    /* 入力欄 */
+    .field{ margin-bottom:16px; }
+    .field:last-child{ margin-bottom:0; }
+    label.lbl{
+      display:block;
+      font-size:.9rem;
+      font-weight:600;
+      margin-bottom:6px;
+    }
+    .req{
+      color:#fff;
+      background:var(--danger);
+      font-size:.68rem;
+      font-weight:700;
+      padding:1px 6px;
+      border-radius:4px;
+      margin-left:6px;
+      vertical-align:middle;
+    }
+    input[type="text"],
+    input[type="tel"],
+    input[type="date"]{
+      width:100%;
+      padding:13px 12px;
+      font-size:1rem;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#fff;
+      color:var(--text);
+      outline:none;
+    }
+    input:focus{ border-color:var(--accent); }
+
+    /* ラジオ・チェック */
+    .choice{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:12px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      margin-bottom:8px;
+      cursor:pointer;
+      font-size:.95rem;
+    }
+    .choice input{ width:20px; height:20px; flex:0 0 auto; accent-color:var(--accent); }
+    .choice.checked{ border-color:var(--accent); background:#eef7f2; }
+
+    /* 署名キャンバス */
+    .sign-hint{ font-size:.85rem; color:var(--sub); margin:0 0 8px; }
+    .canvas-box{
+      position:relative;
+      border:2px dashed var(--accent);
+      border-radius:10px;
+      background:#fff;
+      overflow:hidden;
+    }
+    canvas.sign{
+      display:block;
+      width:100%;
+      height:270px;
+      touch-action:none;
+    }
+    .canvas-placeholder{
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      color:#a7b0bb; font-size:.95rem; pointer-events:none;
+    }
+    .clear-btn{
+      margin-top:8px;
+      background:#eef1f4;
+      color:var(--sub);
+      border:1px solid var(--line);
+      border-radius:8px;
+      padding:9px 14px;
+      font-size:.88rem;
+      cursor:pointer;
+    }
+    .clear-btn:active{ background:#e2e6ea; }
+
+    /* 親権者セクション */
+    #minorSection{ display:none; }
+    .minor-note{
+      background:#fff8e6;
+      border:1px solid #f0d98a;
+      border-radius:8px;
+      padding:10px 12px;
+      font-size:.85rem;
+      color:#7a5c00;
+      margin-bottom:14px;
+    }
+
+    /* 送信 */
+    .submit-btn{
+      width:100%;
+      padding:18px;
+      font-size:1.15rem;
+      font-weight:700;
+      color:#fff;
+      background:var(--accent);
+      border:none;
+      border-radius:12px;
+      cursor:pointer;
+      letter-spacing:.05em;
+    }
+    .submit-btn:active{ background:var(--accent-dark); }
+    .submit-btn:disabled{ background:#9db8ac; cursor:not-allowed; }
+
+    .error-box{
+      display:none;
+      background:#fdecea;
+      border:1px solid #f5b7b1;
+      color:var(--danger);
+      border-radius:10px;
+      padding:12px 14px;
+      font-size:.9rem;
+      margin-bottom:14px;
+      white-space:pre-line;
+    }
+
+    /* 送信完了画面 */
+    #doneScreen{ display:none; text-align:center; padding:40px 20px; }
+    #doneScreen .check{
+      width:72px; height:72px; margin:0 auto 20px;
+      border-radius:50%; background:var(--accent);
+      color:#fff; font-size:2.4rem; line-height:72px;
+    }
+    #doneScreen p{ font-size:1.02rem; margin:8px 0; }
+
+    .foot{ text-align:center; font-size:.75rem; color:#9aa4af; margin-top:10px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ========== フォーム本体 ========== -->
+  <div id="formScreen">
+
+    <header class="top">
+      <h1>免責同意書（パックラフト体験）</h1>
+      <p>ご参加前に必ずお読みのうえ、ご記入ください</p>
+    </header>
+
+    <!-- 免責同意書 本文 -->
+    <div class="card terms">
+      <h2>免責同意書 本文</h2>
+
+      <h3>1. 自己責任の理解</h3>
+      <p>私は、パックラフトが自然環境下で行われるアクティビティであり、転覆・落水・衝突・水難・怪我・体調不良・虫刺されなどのリスクがあることを理解しています。これらのリスクについて、主催者の安全管理にかかわらず、自己責任で参加することに同意します。</p>
+
+      <h3>2. 損害賠償の免除</h3>
+      <p>私は、本イベント中に発生した事故・怪我・病気・死亡・物品の紛失・損害等について、主催者・ガイド・関係者に対し一切の責任を問わず、損害賠償等を請求しないことに同意します。</p>
+
+      <h3>3. 保険の加入と利用</h3>
+      <p>私は、主催者が提供する傷害保険・賠償責任保険の内容を理解し、不足がある場合は自身で保険に加入する責任があることを認識しています。</p>
+
+      <h3>4. 健康状態</h3>
+      <p>私は、現在の健康状態が良好であり、医師から運動制限を受けていないことをここに証明します。また、飲酒・薬物の影響下で参加していないことを誓約します。</p>
+
+      <h3>5. 緊急時の対応</h3>
+      <p>万が一の事故や怪我の際には、主催者が応急処置や救急搬送を行うことに同意し、その結果について主催者に責任を問わないことに同意します。</p>
+
+      <h3>6. 写真・動画の使用</h3>
+      <p>ツアー中に主催者またはスタッフが撮影した写真・動画を、Webサイト、SNS、パンフレットその他の広報活動に使用することについて、下記からお選びください。</p>
+    </div>
+
+    <!-- 写真動画使用（必須） -->
+    <div class="card">
+      <h2>写真・動画の使用<span class="req">必須</span></h2>
+      <label class="choice" id="photoUseYesLabel">
+        <input type="radio" name="photoUse" value="同意する">
+        <span>同意する</span>
+      </label>
+      <label class="choice" id="photoUseNoLabel">
+        <input type="radio" name="photoUse" value="同意しない">
+        <span>同意しない</span>
+      </label>
+    </div>
+
+    <!-- お客様の入力項目 -->
+    <div class="card">
+      <h2>ご参加者の情報</h2>
+
+      <div class="field">
+        <label class="lbl">ツアー参加日<span class="req">必須</span></label>
+        <input type="date" id="tourDate">
+      </div>
+      <div class="field">
+        <label class="lbl">氏名<span class="req">必須</span></label>
+        <input type="text" id="name" placeholder="山田 太郎" autocomplete="name">
+      </div>
+      <div class="field">
+        <label class="lbl">生年月日<span class="req">必須</span></label>
+        <input type="date" id="birthDate">
+      </div>
+      <div class="field">
+        <label class="lbl">電話番号<span class="req">必須</span></label>
+        <input type="tel" id="phone" placeholder="09012345678" autocomplete="tel">
+      </div>
+      <div class="field">
+        <label class="lbl">緊急連絡先氏名<span class="req">必須</span></label>
+        <input type="text" id="emgName" placeholder="山田 花子">
+      </div>
+      <div class="field">
+        <label class="lbl">緊急連絡先電話番号<span class="req">必須</span></label>
+        <input type="tel" id="emgPhone" placeholder="08098765432">
+      </div>
+    </div>
+
+    <!-- 同意確認 -->
+    <div class="card">
+      <h2>同意確認<span class="req">必須</span></h2>
+      <p style="font-size:.92rem;margin:0 0 12px;">上記内容を読み、理解したうえで同意します。</p>
+      <label class="choice" id="agreeLabel">
+        <input type="checkbox" id="agree">
+        <span>上記内容に同意します</span>
+      </label>
+    </div>
+
+    <!-- 参加者 署名 -->
+    <div class="card">
+      <h2>参加者の署名<span class="req">必須</span></h2>
+      <p class="sign-hint">下の枠の中に、指で署名してください。</p>
+      <div class="canvas-box">
+        <canvas id="sigCanvas" class="sign"></canvas>
+        <div class="canvas-placeholder" id="sigPlaceholder">ここに指で署名してください</div>
+      </div>
+      <button type="button" class="clear-btn" id="sigClearBtn">署名を消去</button>
+    </div>
+
+    <!-- 18歳未満：親権者欄 -->
+    <div class="card" id="minorSection">
+      <h2>親権者・法定代理人の同意<span class="req">必須</span></h2>
+      <div class="minor-note">
+        ツアー参加日時点で18歳未満のため、親権者・法定代理人の同意と署名が必要です。
+      </div>
+      <p style="font-size:.9rem;margin:0 0 14px;">
+        私は、上記参加者が本ツアーに参加することを許可します。また、本書に記載された内容を確認し、理解したうえで参加に同意します。
+      </p>
+
+      <div class="field">
+        <label class="lbl">親権者・法定代理人氏名<span class="req">必須</span></label>
+        <input type="text" id="guardianName" placeholder="山田 一郎">
+      </div>
+      <div class="field">
+        <label class="lbl">参加者との続柄<span class="req">必須</span></label>
+        <input type="text" id="relationship" placeholder="父 / 母 など">
+      </div>
+      <div class="field">
+        <label class="lbl">親権者電話番号<span class="req">必須</span></label>
+        <input type="tel" id="guardianPhone" placeholder="09000001111">
+      </div>
+
+      <div class="field">
+        <label class="lbl">親権者の署名<span class="req">必須</span></label>
+        <p class="sign-hint">下の枠の中に、指で署名してください。</p>
+        <div class="canvas-box">
+          <canvas id="guardianCanvas" class="sign"></canvas>
+          <div class="canvas-placeholder" id="guardianPlaceholder">ここに指で署名してください</div>
+        </div>
+        <button type="button" class="clear-btn" id="guardianClearBtn">署名を消去</button>
+      </div>
+    </div>
+
+    <!-- エラー表示 -->
+    <div class="error-box" id="errorBox"></div>
+
+    <!-- 送信 -->
+    <button type="button" class="submit-btn" id="submitBtn">同意して送信</button>
+    <p class="foot">送信すると、記入内容が主催者へ送信されます。</p>
+  </div>
+
+  <!-- ========== 送信完了画面 ========== -->
+  <div id="doneScreen">
+    <div class="check">✓</div>
+    <p><strong>送信ありがとうございました。</strong></p>
+    <p>パックラフトツアー当日はお気をつけてお越しください。</p>
+    <p>この画面を閉じていただいて大丈夫です。</p>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+ * 署名キャンバス（HTML Canvas / 指で書ける）
+ * ========================================================= */
+function createSignaturePad(canvas, placeholder) {
+  var ctx = canvas.getContext('2d');
+  var drawing = false;
+  var hasDrawn = false;
+  var lastX = 0, lastY = 0;
+
+  // 端末の解像度に合わせて実ピクセルサイズを設定（きれいに描くため）
+  function resize() {
+    var ratio = Math.max(window.devicePixelRatio || 1, 1);
+    var rect = canvas.getBoundingClientRect();
+    // 既存の描画内容を保持
+    var saved = hasDrawn ? canvas.toDataURL() : null;
+    canvas.width  = rect.width  * ratio;
+    canvas.height = rect.height * ratio;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.scale(ratio, ratio);
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#111';
+    if (saved) {
+      var img = new Image();
+      img.onload = function(){ ctx.drawImage(img, 0, 0, rect.width, rect.height); };
+      img.src = saved;
+    }
+  }
+
+  function pos(e) {
+    var rect = canvas.getBoundingClientRect();
+    var p = (e.touches && e.touches[0]) ? e.touches[0] : e;
+    return { x: p.clientX - rect.left, y: p.clientY - rect.top };
+  }
+
+  function start(e) {
+    e.preventDefault();
+    drawing = true;
+    var p = pos(e);
+    lastX = p.x; lastY = p.y;
+    // 点を打つ（タップだけでも署名扱いにする）
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+    if (!hasDrawn) { hasDrawn = true; placeholder.style.display = 'none'; }
+  }
+  function move(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    var p = pos(e);
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    lastX = p.x; lastY = p.y;
+  }
+  function end(e) { drawing = false; }
+
+  // タッチ・マウス両対応
+  canvas.addEventListener('touchstart', start, { passive:false });
+  canvas.addEventListener('touchmove',  move,  { passive:false });
+  canvas.addEventListener('touchend',   end);
+  canvas.addEventListener('mousedown',  start);
+  canvas.addEventListener('mousemove',  move);
+  canvas.addEventListener('mouseup',    end);
+  canvas.addEventListener('mouseleave', end);
+
+  window.addEventListener('resize', resize);
+  // 初期化
+  setTimeout(resize, 0);
+
+  return {
+    isEmpty: function(){ return !hasDrawn; },
+    clear: function(){
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasDrawn = false;
+      placeholder.style.display = 'flex';
+    },
+    toDataURL: function(){
+      // 背景を白にしてPNG化（透過だと見にくいため）
+      var out = document.createElement('canvas');
+      out.width = canvas.width;
+      out.height = canvas.height;
+      var octx = out.getContext('2d');
+      octx.fillStyle = '#ffffff';
+      octx.fillRect(0, 0, out.width, out.height);
+      octx.drawImage(canvas, 0, 0);
+      return out.toDataURL('image/png');
+    }
+  };
+}
+
+var sigPad = createSignaturePad(
+  document.getElementById('sigCanvas'),
+  document.getElementById('sigPlaceholder')
+);
+var guardianPad = createSignaturePad(
+  document.getElementById('guardianCanvas'),
+  document.getElementById('guardianPlaceholder')
+);
+
+document.getElementById('sigClearBtn').addEventListener('click', function(){ sigPad.clear(); });
+document.getElementById('guardianClearBtn').addEventListener('click', function(){ guardianPad.clear(); });
+
+/* =========================================================
+ * 選択肢のハイライト
+ * ========================================================= */
+function refreshChoiceStyles() {
+  document.getElementById('photoUseYesLabel').classList.toggle('checked',
+    document.querySelector('input[name="photoUse"][value="同意する"]').checked);
+  document.getElementById('photoUseNoLabel').classList.toggle('checked',
+    document.querySelector('input[name="photoUse"][value="同意しない"]').checked);
+  document.getElementById('agreeLabel').classList.toggle('checked',
+    document.getElementById('agree').checked);
+}
+document.querySelectorAll('input[name="photoUse"]').forEach(function(el){
+  el.addEventListener('change', refreshChoiceStyles);
+});
+document.getElementById('agree').addEventListener('change', refreshChoiceStyles);
+
+/* =========================================================
+ * 年齢判定（18歳未満なら親権者欄を表示）
+ * ========================================================= */
+function ageAtTourDate() {
+  var b = document.getElementById('birthDate').value;
+  var t = document.getElementById('tourDate').value;
+  if (!b || !t) return null;
+  var bd = new Date(b), td = new Date(t);
+  if (isNaN(bd) || isNaN(td)) return null;
+  var age = td.getFullYear() - bd.getFullYear();
+  var m = td.getMonth() - bd.getMonth();
+  if (m < 0 || (m === 0 && td.getDate() < bd.getDate())) age--;
+  return age;
+}
+function updateMinorSection() {
+  var age = ageAtTourDate();
+  var show = (age !== null && age < 18);
+  document.getElementById('minorSection').style.display = show ? 'block' : 'none';
+}
+document.getElementById('birthDate').addEventListener('change', updateMinorSection);
+document.getElementById('tourDate').addEventListener('change', updateMinorSection);
+
+/* =========================================================
+ * 送信
+ * ========================================================= */
+var submitBtn = document.getElementById('submitBtn');
+var errorBox = document.getElementById('errorBox');
+var submitting = false;
+
+function showError(msg) {
+  errorBox.textContent = msg;
+  errorBox.style.display = 'block';
+  errorBox.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+function clearError() {
+  errorBox.style.display = 'none';
+  errorBox.textContent = '';
+}
+
+function getPhotoUse() {
+  var el = document.querySelector('input[name="photoUse"]:checked');
+  return el ? el.value : '';
+}
+
+function validate() {
+  var errors = [];
+  var photoUse = getPhotoUse();
+  if (!photoUse) errors.push('・写真・動画の使用可否を選択してください。');
+
+  var tourDate = document.getElementById('tourDate').value;
+  var name     = document.getElementById('name').value.trim();
+  var birth    = document.getElementById('birthDate').value;
+  var phone    = document.getElementById('phone').value.trim();
+  var emgName  = document.getElementById('emgName').value.trim();
+  var emgPhone = document.getElementById('emgPhone').value.trim();
+
+  if (!tourDate) errors.push('・ツアー参加日を入力してください。');
+  if (!name)     errors.push('・氏名を入力してください。');
+  if (!birth)    errors.push('・生年月日を入力してください。');
+  if (!phone)    errors.push('・電話番号を入力してください。');
+  if (!emgName)  errors.push('・緊急連絡先氏名を入力してください。');
+  if (!emgPhone) errors.push('・緊急連絡先電話番号を入力してください。');
+
+  if (!document.getElementById('agree').checked)
+    errors.push('・「上記内容に同意します」にチェックしてください。');
+
+  if (sigPad.isEmpty())
+    errors.push('・参加者の署名を記入してください。');
+
+  // 未成年チェック
+  var age = ageAtTourDate();
+  if (age !== null && age < 18) {
+    if (!document.getElementById('guardianName').value.trim())
+      errors.push('・親権者・法定代理人氏名を入力してください。');
+    if (!document.getElementById('relationship').value.trim())
+      errors.push('・参加者との続柄を入力してください。');
+    if (!document.getElementById('guardianPhone').value.trim())
+      errors.push('・親権者電話番号を入力してください。');
+    if (guardianPad.isEmpty())
+      errors.push('・親権者の署名を記入してください。');
+  }
+
+  return errors;
+}
+
+submitBtn.addEventListener('click', function() {
+  if (submitting) return;           // 二重送信防止
+  clearError();
+
+  var errors = validate();
+  if (errors.length > 0) {
+    showError('入力内容をご確認ください。\n\n' + errors.join('\n'));
+    return;
+  }
+
+  // ボタンを無効化して「送信中」に
+  submitting = true;
+  submitBtn.disabled = true;
+  submitBtn.textContent = '送信中です…';
+
+  var age = ageAtTourDate();
+  var isMinor = (age !== null && age < 18);
+
+  var payload = {
+    tourDate: document.getElementById('tourDate').value,
+    name:     document.getElementById('name').value.trim(),
+    birthDate:document.getElementById('birthDate').value,
+    phone:    document.getElementById('phone').value.trim(),
+    emgName:  document.getElementById('emgName').value.trim(),
+    emgPhone: document.getElementById('emgPhone').value.trim(),
+    photoUse: getPhotoUse(),
+    agree:    document.getElementById('agree').checked,
+    signature: sigPad.toDataURL(),
+    guardianName:  isMinor ? document.getElementById('guardianName').value.trim() : '',
+    relationship:  isMinor ? document.getElementById('relationship').value.trim() : '',
+    guardianPhone: isMinor ? document.getElementById('guardianPhone').value.trim() : '',
+    guardianSignature: isMinor ? guardianPad.toDataURL() : ''
+  };
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.ok) {
+        // 完了画面へ
+        document.getElementById('formScreen').style.display = 'none';
+        document.getElementById('doneScreen').style.display = 'block';
+        window.scrollTo(0, 0);
+      } else {
+        submitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = '同意して送信';
+        showError((res && res.message) ? res.message : '送信に失敗しました。もう一度お試しください。');
+      }
+    })
+    .withFailureHandler(function(err) {
+      submitting = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = '同意して送信';
+      showError('送信に失敗しました。通信状況をご確認のうえ、もう一度お試しください。\n（' + (err && err.message ? err.message : '') + '）');
+    })
+    .submitForm(payload);
+});
+</script>
+</body>
+</html>
