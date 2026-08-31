@@ -291,16 +291,19 @@
 
     <!-- 18歳未満：親権者欄 -->
     <div class="card" id="minorSection">
-      <h2>親権者・法定代理人の同意<span class="req">必須</span></h2>
+      <h2>【未成年者用】親権者の同意欄<span class="req">必須</span></h2>
       <div class="minor-note">
-        ツアー参加日時点で18歳未満のため、親権者・法定代理人の同意と署名が必要です。
+        ツアー参加日時点で18歳未満のため、親権者・法定代理人の同意と署名が必要です。（18歳未満の方が参加される場合）
       </div>
+      <p style="font-size:.9rem;margin:0 0 10px;">
+        私は、上記参加者が本イベントに参加することを許可し、免責事項を全て理解・同意の上、親権者として署名いたします。
+      </p>
       <p style="font-size:.9rem;margin:0 0 14px;">
-        私は、上記参加者が本ツアーに参加することを許可します。また、本書に記載された内容を確認し、理解したうえで参加に同意します。
+        また、万一の事故・怪我等があった場合でも、主催者・ガイド・関係者に対して責任を追及しないことに同意します。
       </p>
 
       <div class="field">
-        <label class="lbl">親権者・法定代理人氏名<span class="req">必須</span></label>
+        <label class="lbl">親権者氏名<span class="req">必須</span></label>
         <input type="text" id="guardianName" placeholder="山田 一郎">
       </div>
       <div class="field">
@@ -308,12 +311,16 @@
         <input type="text" id="relationship" placeholder="父 / 母 など">
       </div>
       <div class="field">
-        <label class="lbl">親権者電話番号<span class="req">必須</span></label>
+        <label class="lbl">連絡先電話番号<span class="req">必須</span></label>
         <input type="tel" id="guardianPhone" placeholder="09000001111">
+      </div>
+      <div class="field">
+        <label class="lbl">署名日<span class="req">必須</span></label>
+        <input type="date" id="guardianSignDate">
       </div>
 
       <div class="field">
-        <label class="lbl">親権者の署名<span class="req">必須</span></label>
+        <label class="lbl">親権者の手書き署名<span class="req">必須</span></label>
         <p class="sign-hint">下の枠の中に、指で署名してください。</p>
         <div class="canvas-box">
           <canvas id="guardianCanvas" class="sign"></canvas>
@@ -485,6 +492,15 @@ function updateMinorSection() {
 document.getElementById('birthDate').addEventListener('change', updateMinorSection);
 document.getElementById('tourDate').addEventListener('change', updateMinorSection);
 
+// 署名日は初期値として本日を入れておく（変更も可能）
+(function(){
+  var d = new Date();
+  var ymd = d.getFullYear() + '-' +
+            String(d.getMonth() + 1).padStart(2, '0') + '-' +
+            String(d.getDate()).padStart(2, '0');
+  document.getElementById('guardianSignDate').value = ymd;
+})();
+
 /* =========================================================
  * 送信
  * ========================================================= */
@@ -536,13 +552,15 @@ function validate() {
   var age = ageAtTourDate();
   if (age !== null && age < 18) {
     if (!document.getElementById('guardianName').value.trim())
-      errors.push('・親権者・法定代理人氏名を入力してください。');
+      errors.push('・親権者氏名を入力してください。');
     if (!document.getElementById('relationship').value.trim())
       errors.push('・参加者との続柄を入力してください。');
     if (!document.getElementById('guardianPhone').value.trim())
-      errors.push('・親権者電話番号を入力してください。');
+      errors.push('・連絡先電話番号（親権者）を入力してください。');
+    if (!document.getElementById('guardianSignDate').value)
+      errors.push('・署名日を入力してください。');
     if (guardianPad.isEmpty())
-      errors.push('・親権者の署名を記入してください。');
+      errors.push('・親権者の手書き署名を記入してください。');
   }
 
   return errors;
@@ -579,6 +597,7 @@ submitBtn.addEventListener('click', function() {
     guardianName:  isMinor ? document.getElementById('guardianName').value.trim() : '',
     relationship:  isMinor ? document.getElementById('relationship').value.trim() : '',
     guardianPhone: isMinor ? document.getElementById('guardianPhone').value.trim() : '',
+    guardianSignDate: isMinor ? document.getElementById('guardianSignDate').value : '',
     guardianSignature: isMinor ? guardianPad.toDataURL() : ''
   };
 

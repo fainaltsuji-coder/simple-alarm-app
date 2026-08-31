@@ -49,7 +49,8 @@ var HEADERS = [
   '親権者氏名',
   '続柄',
   '親権者電話番号',
-  '親権者署名画像URLまたはファイルID'
+  '親権者署名画像URLまたはファイルID',
+  '親権者署名日'
 ];
 
 /* =====================================================================
@@ -100,10 +101,11 @@ function submitForm(data) {
     // ---- 3. 未成年なら親権者情報も必須 ----
     if (isMinor) {
       var minorRequired = [
-        ['guardianName',  '親権者・法定代理人氏名'],
+        ['guardianName',  '親権者氏名'],
         ['relationship',  '参加者との続柄'],
-        ['guardianPhone', '親権者電話番号'],
-        ['guardianSignature', '親権者の署名']
+        ['guardianPhone', '連絡先電話番号（親権者）'],
+        ['guardianSignDate', '署名日'],
+        ['guardianSignature', '親権者の手書き署名']
       ];
       for (var j = 0; j < minorRequired.length; j++) {
         var mkey = minorRequired[j][0];
@@ -155,7 +157,8 @@ function submitForm(data) {
       isMinor ? data.guardianName : '',
       isMinor ? data.relationship : '',
       isMinor ? data.guardianPhone : '',
-      isMinor ? guardianSigInfo.url : ''
+      isMinor ? guardianSigInfo.url : '',
+      isMinor ? data.guardianSignDate : ''
     ]);
 
     // ---- 7. 入力済みフォームをPDF化（Driveには保存しない）----
@@ -237,6 +240,9 @@ function getOrCreateSheet() {
     sheet.appendRow(HEADERS);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < HEADERS.length) {
+    // 既存シートに列（例：親権者署名日）を追加したとき、見出しも合わせて更新する
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
   }
   return sheet;
 }
@@ -375,15 +381,16 @@ function buildFilledFormHtml(data, isMinor, submittedAt) {
       ? '<img src="' + data.guardianSignature + '" style="width:100%;max-width:520px;height:auto;border:1px solid #888;">'
       : '<div style="color:#999;">（署名なし）</div>';
 
-    html += '<div class="sec"><h2>親権者・法定代理人の同意</h2>';
-    html += '<div class="note">ツアー参加日時点で18歳未満のため、親権者・法定代理人の同意と署名が必要です。</div>';
-    html += '<p style="font-size:13px;margin:0 0 10px;">私は、上記参加者が本ツアーに参加することを許可します。また、本書に記載された内容を確認し、理解したうえで参加に同意します。</p>';
+    html += '<div class="sec"><h2>【未成年者用】親権者の同意欄（18歳未満の方が参加される場合）</h2>';
+    html += '<p style="font-size:13px;margin:0 0 8px;">私は、上記参加者が本イベントに参加することを許可し、免責事項を全て理解・同意の上、親権者として署名いたします。</p>';
+    html += '<p style="font-size:13px;margin:0 0 10px;">また、万一の事故・怪我等があった場合でも、主催者・ガイド・関係者に対して責任を追及しないことに同意します。</p>';
     html += '<table>';
-    html += row('親権者・法定代理人氏名', data.guardianName);
+    html += row('親権者氏名', data.guardianName);
     html += row('参加者との続柄', data.relationship);
-    html += row('親権者電話番号', data.guardianPhone);
+    html += row('連絡先電話番号', data.guardianPhone);
+    html += row('署名日', data.guardianSignDate);
     html += '</table>';
-    html += '<div class="signlabel">親権者 署名</div>' + gSigImg;
+    html += '<div class="signlabel">親権者 手書き署名</div>' + gSigImg;
     html += '</div>';
   }
 
